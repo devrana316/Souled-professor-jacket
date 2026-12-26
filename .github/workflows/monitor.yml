@@ -1,24 +1,26 @@
-name: Check Souled Store XL Stock
-
+name: Stock monitor
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: "17 * * * *"
   workflow_dispatch:
-
+    inputs:
+      test_alert:
+        description: Send a Telegram test message
+        type: boolean
+        default: true
 jobs:
-  check-stock:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - name: Install requests
-        run: pip install requests
-      - name: Run stock checker
+          python-version: "3.12"
+      - run: pip install requests playwright
+      - run: playwright install --with-deps chromium
+      - run: python check_stock.py
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python check_stock.py
-        
+          TEST_ALERT: ${{ inputs.test_alert }}
