@@ -2,8 +2,8 @@ import os
 import requests
 
 PRODUCT_SLUG = "x-men-professor-men-jackets"
-API_URL = f"https://thesouledstore.com{PRODUCT_SLUG}"
-PRODUCT_URL = f"https://thesouledstore.com{PRODUCT_SLUG}"
+API_URL = "https://thesouledstore.com" + PRODUCT_SLUG
+PRODUCT_URL = "https://www.thesouledstore.com/product/" + PRODUCT_SLUG
 
 TOKEN = os.environ["TELEGRAM_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
@@ -19,7 +19,6 @@ try:
     print("HTTP Status:", res.status_code)
     data = res.json()
 
-    # Check both common Souled Store JSON structures for sizes/variations
     product_data = data.get("data", data)
     variations = product_data.get("variations") or product_data.get("sizes") or []
     
@@ -37,8 +36,9 @@ try:
 
     if xl_in_stock:
         msg = f"🚨 X-Men: Professor Jacket is IN STOCK in Size XL!\n\nBuy now: {PRODUCT_URL}"
+        tg_url = "https://telegram.org" + TOKEN + "/sendMessage"
         tg_res = requests.post(
-            f"https://telegram.org{TOKEN}/sendMessage",
+            tg_url,
             json={"chat_id": CHAT_ID, "text": msg},
             timeout=10
         )
@@ -48,4 +48,4 @@ try:
 
 except Exception as e:
     print("Error checking stock:", e)
-  
+    
