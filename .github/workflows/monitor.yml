@@ -1,13 +1,11 @@
 name: Stock monitor
 on:
-  schedule:
-    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       test_alert:
         description: Send a Telegram test message
         type: boolean
-        default: true
+        default: false
 jobs:
   check:
     runs-on: ubuntu-latest
